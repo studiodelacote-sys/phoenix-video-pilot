@@ -1,4 +1,14 @@
-:root { color-scheme: dark; --gold: #f4b321; --gold-deep: #d79320; --ink: #151515; --white: #f4f3f0; }
+:root {
+  color-scheme: dark;
+  --gold: #f4b321;
+  --gold-deep: #d79320;
+  --ink: #151515;
+  --white: #f4f3f0;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+}
 * { box-sizing: border-box; }
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #111; font-family: "Helvetica Neue", Arial, sans-serif; }
 button { color: inherit; font: inherit; }
@@ -6,7 +16,16 @@ button { color: inherit; font: inherit; }
 .scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
 .veil { position: absolute; inset: 0; background: rgba(0,0,0,.55); opacity: 0; transition: opacity 900ms ease; pointer-events: none; }
 .app[data-state="preview"] .veil, .app[data-state="countdown"] .veil { opacity: 1; }
-.interface { position: absolute; inset: 0; color: var(--white); text-transform: uppercase; container-type: size; }
+.interface {
+  position: absolute;
+  top: var(--safe-top);
+  right: var(--safe-right);
+  bottom: var(--safe-bottom);
+  left: var(--safe-left);
+  color: var(--white);
+  text-transform: uppercase;
+  container-type: size;
+}
 .logo { position: absolute; top: 2.5%; left: 1.7%; width: clamp(52px, 6.1vw, 103px); aspect-ratio: 1; object-fit: contain; }
 h1 { position: absolute; top: 3.7%; left: 50%; transform: translateX(-50%); margin: 0; width: 54%; text-align: center; font-size: clamp(22px, 3.05vw, 51px); line-height: 1; letter-spacing: .025em; font-weight: 700; text-shadow: 0 2px 5px #444; }
 .control, .panel { background: rgba(17,17,17,.91); border: 1px solid rgba(255,255,255,.22); border-radius: clamp(10px, 1.5vw, 25px); }
@@ -63,7 +82,10 @@ button { cursor: pointer; }
 button:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px; }
 @media (orientation: portrait) {
   .app { visibility: hidden; }
-  .rotate-prompt { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; background: #0b0b0b; color: white; text-align: center; text-transform: uppercase; letter-spacing: .12em; }
+  .rotate-prompt { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: var(--safe-top) var(--safe-right) var(--safe-bottom) var(--safe-left); background: #0b0b0b; color: white; text-align: center; text-transform: uppercase; letter-spacing: .12em; }
   .rotate-prompt img { width: min(48vw, 230px); }
+}
+@media (orientation: landscape) and (min-aspect-ratio: 2/1) and (max-height: 500px) {
+  .scene { object-position: 50% 38%; }
 }
 @media (prefers-reduced-motion: reduce) { .veil, .preview-message, .countdown-message { transition: none; } }
