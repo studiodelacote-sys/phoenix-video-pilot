@@ -1,0 +1,15 @@
+{
+  "name": "PHOENIX Video Pilot",
+  "short_name": "PHOENIX",
+  "description": "Prototype de l’expérience vidéo PHOENIX",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#111111",
+  "theme_color": "#111111",
+  "icons": [
+    { "src": "assets/phoenix-logo.png", "sizes": "470x445", "type": "image/png", "purpose": "any" }
+  ]
+}
