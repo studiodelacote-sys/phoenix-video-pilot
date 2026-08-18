@@ -13,8 +13,20 @@
 html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; background: #111; font-family: "Helvetica Neue", Arial, sans-serif; }
 button { color: inherit; font: inherit; }
 .app { position: fixed; inset: 0; overflow: hidden; background: #aaa; }
-.scene { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 50%; }
-.veil { position: absolute; inset: 0; background: rgba(0,0,0,.55); opacity: 0; transition: opacity 900ms ease; pointer-events: none; }
+.scene {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  transform: scale(var(--frame-scale, 1));
+  transform-origin: var(--frame-origin-x, 50%) var(--frame-origin-y, 50%);
+  transition: none;
+  will-change: transform;
+  z-index: 0;
+}
+.veil { position: absolute; inset: 0; z-index: 1; background: rgba(0,0,0,.55); opacity: 0; transition: opacity 900ms ease; pointer-events: none; }
 .app[data-state="preview"] .veil, .app[data-state="countdown"] .veil { opacity: 1; }
 .interface {
   position: absolute;
@@ -22,6 +34,7 @@ button { color: inherit; font: inherit; }
   right: var(--safe-right);
   bottom: var(--safe-bottom);
   left: var(--safe-left);
+  z-index: 2;
   color: var(--white);
   text-transform: uppercase;
   container-type: size;

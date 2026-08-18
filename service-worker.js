@@ -1,12 +1,14 @@
-const CACHE = "phoenix-video-pilot-v0.3.1";
+const CACHE = "phoenix-video-pilot-v0.4.2";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
   "./app.js",
+  "./movements.js",
+  "./video-player.js",
   "./manifest.webmanifest",
   "./assets/phoenix-logo.png",
-  "./assets/squat-chair.mp4",
+  "./assets/PixVerse_V6_Transition_1080P_PHXCoach_effectue.mp4",
 ];
 
 self.addEventListener("install", (event) => {

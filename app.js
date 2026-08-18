@@ -1,3 +1,6 @@
+import { MOVEMENTS } from "./movements.js";
+import { PhoenixVideoPlayer } from "./video-player.js";
+
 const STATES = Object.freeze({
   PREVIEW: "preview",
   COUNTDOWN: "countdown",
@@ -25,9 +28,9 @@ const session = [
 ];
 
 class PhoenixSession {
-  constructor(root, video, elements) {
+  constructor(root, videoPlayer, elements) {
     this.root = root;
-    this.video = video;
+    this.videoPlayer = videoPlayer;
     this.elements = elements;
     this.state = STATES.PREVIEW;
     this.transitionTimer = null;
@@ -40,8 +43,8 @@ class PhoenixSession {
 
   start() {
     this.setState(STATES.PREVIEW);
-    const playback = this.video.play();
-    if (playback) playback.catch(() => document.addEventListener("pointerdown", () => this.video.play(), { once: true }));
+    const playback = this.videoPlayer.play();
+    if (playback) playback.catch(() => document.addEventListener("pointerdown", () => this.videoPlayer.play(), { once: true }));
     this.transitionTimer = window.setTimeout(() => this.startCountdown(), PREVIEW_DURATION_MS);
   }
 
@@ -91,9 +94,9 @@ class PhoenixSession {
     this.elements.pauseButton.setAttribute("aria-label", this.paused ? "Reprendre" : "Pause");
     if (this.paused) {
       cancelAnimationFrame(this.exerciseFrame);
-      this.video.pause();
+      this.videoPlayer.pause();
     } else {
-      this.video.play();
+      this.videoPlayer.play();
       this.lastTickAt = performance.now();
       this.exerciseFrame = requestAnimationFrame((now) => this.tick(now));
     }
@@ -120,7 +123,11 @@ function renderProgress(items) {
 const app = document.querySelector(".app");
 const video = document.querySelector(".scene");
 const pauseButton = document.querySelector('[data-action="pause"]');
-const phoenixSession = new PhoenixSession(app, video, {
+const currentMovement = MOVEMENTS.squatChair;
+document.querySelector("h1").textContent = currentMovement.name;
+video.setAttribute("aria-label", `Démonstration : ${currentMovement.name}`);
+const videoPlayer = new PhoenixVideoPlayer(video, currentMovement.video);
+const phoenixSession = new PhoenixSession(app, videoPlayer, {
   countdown: document.querySelector("[data-countdown]"),
   time: document.querySelector("[data-time-remaining]"),
   progress: document.querySelector("[data-time-progress]"),
