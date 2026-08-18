@@ -1,4 +1,4 @@
-const CACHE = "phoenix-video-pilot-v0.4.2";
+const CACHE = "phoenix-video-pilot-v0.5.1";
 const ASSETS = [
   "./",
   "./index.html",

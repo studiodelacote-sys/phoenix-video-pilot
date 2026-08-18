@@ -3,12 +3,11 @@ export class PhoenixVideoPlayer {
     this.video = video;
     this.config = this.validate(config);
     this.activeFrame = null;
-    this.animationFrame = null;
-
-    this.tick = this.tick.bind(this);
-    this.updateFrame = this.updateFrame.bind(this);
-    this.startSync = this.startSync.bind(this);
-    this.stopSync = this.stopSync.bind(this);
+    this.videoCycleTime = 0;
+    this.exerciseElapsedTime = 0;
+    this.previousVideoCycleTime = 0;
+    this.activeCameraEvent = null;
+    this.cameraEventStates = [];
 
     this.configureVideo();
   }
@@ -23,18 +22,23 @@ export class PhoenixVideoPlayer {
       throw new Error(`Le cadrage principal « ${mainFrame} » est introuvable.`);
     }
 
-    const cuts = [...(config.cuts || [])].sort((a, b) => a.at - b.at);
-    for (const cut of cuts) {
-      if (!config.frames[cut.frame]) throw new Error(`Cadrage inconnu dans les cuts : ${cut.frame}.`);
-      if (cut.at < 0 || cut.at >= config.cycleDuration) {
-        throw new Error("Un cut doit se situer à l’intérieur du cycle, jamais sur son raccord.");
+    const cameraEvents = (config.cameraEvents || [])
+      .map((event) => ({ ...event, duration: event.duration ?? 0 }))
+      .sort((a, b) => a.at - b.at);
+    for (const event of cameraEvents) {
+      if (!config.frames[event.frame]) throw new Error(`Cadrage inconnu dans les événements caméra : ${event.frame}.`);
+      if (event.returnFrame && !config.frames[event.returnFrame]) {
+        throw new Error(`Cadrage de retour inconnu : ${event.returnFrame}.`);
+      }
+      if (event.at < 0 || event.duration < 0) {
+        throw new Error("Le moment et la durée d’un événement caméra doivent être positifs.");
+      }
+      if (event.alignAtVideoCycleTime != null && (event.alignAtVideoCycleTime < 0 || event.alignAtVideoCycleTime >= config.cycleDuration)) {
+        throw new Error("L’alignement d’un événement caméra doit se situer à l’intérieur du cycle vidéo.");
       }
     }
-    if (cuts.length && cuts.at(-1).frame !== mainFrame) {
-      throw new Error("Le dernier cut du cycle doit restaurer le cadrage principal.");
-    }
 
-    return { ...config, mainFrame, cuts };
+    return { ...config, mainFrame, cameraEvents };
   }
 
   configureVideo() {
@@ -44,12 +48,6 @@ export class PhoenixVideoPlayer {
     this.video.playsInline = true;
     this.video.preload = "auto";
     this.applyFrame(this.config.mainFrame);
-
-    this.video.addEventListener("play", this.startSync);
-    this.video.addEventListener("pause", this.stopSync);
-    this.video.addEventListener("ended", this.stopSync);
-    this.video.addEventListener("seeking", this.updateFrame);
-    this.video.addEventListener("timeupdate", this.updateFrame);
   }
 
   play() {
@@ -60,35 +58,48 @@ export class PhoenixVideoPlayer {
     this.video.pause();
   }
 
-  get paused() {
-    return this.video.paused;
+  resetExerciseCamera() {
+    this.exerciseElapsedTime = 0;
+    this.videoCycleTime = this.video.currentTime % this.config.cycleDuration;
+    this.previousVideoCycleTime = this.videoCycleTime;
+    this.activeCameraEvent = null;
+    this.cameraEventStates = this.config.cameraEvents.map((event) => ({ event, status: "pending" }));
+    this.applyFrame(this.config.mainFrame);
   }
 
-  startSync() {
-    cancelAnimationFrame(this.animationFrame);
-    this.tick();
-  }
+  setExerciseElapsedTime(elapsedSeconds) {
+    this.exerciseElapsedTime = elapsedSeconds;
+    this.videoCycleTime = this.video.currentTime % this.config.cycleDuration;
 
-  stopSync() {
-    cancelAnimationFrame(this.animationFrame);
-    this.animationFrame = null;
-  }
-
-  tick() {
-    this.updateFrame();
-    if (!this.video.paused) this.animationFrame = requestAnimationFrame(this.tick);
-  }
-
-  updateFrame() {
-    const cycleTime = this.video.currentTime % this.config.cycleDuration;
-    let nextFrame = this.config.mainFrame;
-
-    for (const cut of this.config.cuts) {
-      if (cut.at > cycleTime) break;
-      nextFrame = cut.frame;
+    if (this.activeCameraEvent && elapsedSeconds >= this.activeCameraEvent.endsAt) {
+      const returnFrame = this.activeCameraEvent.event.returnFrame;
+      if (returnFrame) this.applyFrame(returnFrame);
+      this.activeCameraEvent.state.status = "done";
+      this.activeCameraEvent = null;
     }
 
-    this.applyFrame(nextFrame);
+    if (!this.activeCameraEvent) {
+      const pending = this.cameraEventStates.find(({ event, status }) => status === "pending" && elapsedSeconds >= event.at);
+      if (pending && this.hasReachedAlignment(pending.event.alignAtVideoCycleTime)) {
+        pending.status = "active";
+        this.applyFrame(pending.event.frame);
+        this.activeCameraEvent = {
+          event: pending.event,
+          state: pending,
+          endsAt: elapsedSeconds + pending.event.duration,
+        };
+      }
+    }
+
+    this.previousVideoCycleTime = this.videoCycleTime;
+  }
+
+  hasReachedAlignment(alignment) {
+    if (alignment == null) return true;
+    if (this.previousVideoCycleTime <= this.videoCycleTime) {
+      return this.previousVideoCycleTime < alignment && alignment <= this.videoCycleTime;
+    }
+    return alignment > this.previousVideoCycleTime || alignment <= this.videoCycleTime;
   }
 
   applyFrame(frameId) {

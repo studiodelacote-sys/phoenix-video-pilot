@@ -67,6 +67,7 @@ class PhoenixSession {
     this.setState(STATES.EXERCISE);
     this.remainingMs = EXERCISE_DURATION_MS;
     this.lastTickAt = performance.now();
+    this.videoPlayer.resetExerciseCamera();
     this.updateTimerDisplay();
     this.exerciseFrame = requestAnimationFrame((now) => this.tick(now));
   }
@@ -75,6 +76,7 @@ class PhoenixSession {
     if (this.state !== STATES.EXERCISE || this.paused) return;
     this.remainingMs = Math.max(0, this.remainingMs - (now - this.lastTickAt));
     this.lastTickAt = now;
+    this.videoPlayer.setExerciseElapsedTime((EXERCISE_DURATION_MS - this.remainingMs) / 1000);
     this.updateTimerDisplay();
     if (this.remainingMs > 0) this.exerciseFrame = requestAnimationFrame((time) => this.tick(time));
   }

@@ -12,14 +12,18 @@ export const MOVEMENTS = Object.freeze({
           focalPoint: { x: 50, y: 50 },
         },
         detail: {
-          scale: 1.2,
-          focalPoint: { x: 52, y: 65 },
+          scale: 1.55,
+          focalPoint: { x: 53, y: 106 },
         },
       },
-      cuts: [
-        { at: 0, frame: "main" },
-        { at: 1.85, frame: "detail" },
-        { at: 3.75, frame: "main" },
+      cameraEvents: [
+        {
+          at: 50,
+          frame: "detail",
+          alignAtVideoCycleTime: 1.85,
+          duration: 1.9,
+          returnFrame: "main",
+        },
       ],
     },
   },
